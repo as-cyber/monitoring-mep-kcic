@@ -1191,6 +1191,7 @@
               <input type="file" id="csvFileInput" accept=".csv,text/csv" style="display:none;" />
             </label>
           </div>
+          <button type="button" class="btn-outline" id="btnResetDefaultUrl" style="width:100%;">Gunakan URL Bawaan</button>
           <button type="button" class="btn-outline" id="btnOpenPasteFromModal" style="width:100%;">Tempel CSV</button>
           <div class="autosync-row">
             <span>Auto-Sync Berkala (tiap 5 menit)</span>
@@ -1272,7 +1273,7 @@
        * Jika diisi, semua perangkat yang membuka tautan HTTPS akan otomatis
        * menarik data terbaru saat halaman dimuat (dengan parameter anti-cache).
        */
-      const DEFAULT_CSV_URL = '';
+      const DEFAULT_CSV_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vS59F6cHyPcKfETeDlkA4JunSll8oOaNeqJeMRckV5bdNk1ru--eydGZVqDx0XzjWb2CqUbhxeyvrrU/pub?gid=0&single=true&output=csv';
 
       /* Data awal dari Update_Opsar_Terbaru_Datar.csv */
       const EMBEDDED_OPSAR_CSV = [
@@ -1603,10 +1604,11 @@
           activeSystem: 'lift',
           viewMode: '1tab',
           calcMode: 'avg',
-          spreadsheetUrl: '',
-          autoSync: false,
+          spreadsheetUrl: DEFAULT_CSV_URL,
+          autoSync: true,
           sourceName: 'Update Opsar',
           lastSync: '',
+          syncStatus: 'local',
           systems
         };
       }
@@ -2096,7 +2098,7 @@
       function openSpreadsheetModal(focusPaste = false) {
         const urlInput = document.getElementById('csvUrlInput');
         const autoToggle = document.getElementById('autoSyncToggle');
-        if (urlInput) urlInput.value = state.spreadsheetUrl || '';
+        if (urlInput) urlInput.value = state.spreadsheetUrl || DEFAULT_CSV_URL;
         if (autoToggle) autoToggle.checked = Boolean(state.autoSync);
         renderTenLinks();
         openModal('spreadsheetModal');
@@ -2436,6 +2438,19 @@
           document.getElementById('pasteCsvTextarea').value = EMBEDDED_OPSAR_CSV;
           closeModal('spreadsheetModal');
           showToast('CSV bawaan dipulihkan.', 'ok');
+        });
+
+        document.getElementById('btnResetDefaultUrl').addEventListener('click', () => {
+          state.spreadsheetUrl = DEFAULT_CSV_URL;
+          state.autoSync = true;
+          saveState();
+          const urlInput = document.getElementById('csvUrlInput');
+          const autoToggle = document.getElementById('autoSyncToggle');
+          if (urlInput) urlInput.value = DEFAULT_CSV_URL;
+          if (autoToggle) autoToggle.checked = true;
+          configureAutoSyncTimer();
+          renderHeader();
+          syncFromUrl(DEFAULT_CSV_URL, false, false);
         });
 
         document.getElementById('btnWaAction').addEventListener('click', openWaModal);
