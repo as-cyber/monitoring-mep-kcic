@@ -108,6 +108,37 @@
       text-overflow: ellipsis;
     }
 
+    .sync-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 9px;
+      font-weight: 700;
+      padding: 1.5px 6px;
+      border-radius: 999px;
+      margin-left: 4px;
+      vertical-align: middle;
+      letter-spacing: 0.02em;
+    }
+
+    .sync-badge.live {
+      background: #ECFDF5;
+      color: #059669;
+      border: 1px solid #A7F3D0;
+    }
+
+    .sync-badge.local {
+      background: #F1F5F9;
+      color: #475569;
+      border: 1px solid #CBD5E1;
+    }
+
+    .sync-badge.error {
+      background: #FEF2F2;
+      color: #DC2626;
+      border: 1px solid #FECACA;
+    }
+
     .header-actions {
       display: flex;
       align-items: center;
@@ -1234,6 +1265,15 @@
       const STORAGE_KEY = 'kcic_progres_mep_v5';
       const AUTO_SYNC_MS = 5 * 60 * 1000;
 
+      /*
+       * TEMPEL URL CSV PUBLIK GOOGLE SHEETS ANDA DI SINI
+       * Contoh: 'https://docs.google.com/spreadsheets/d/ID_SHEET/pub?output=csv'
+       * atau    'https://docs.google.com/spreadsheets/d/ID_SHEET/export?format=csv'
+       * Jika diisi, semua perangkat yang membuka tautan HTTPS akan otomatis
+       * menarik data terbaru saat halaman dimuat (dengan parameter anti-cache).
+       */
+      const DEFAULT_CSV_URL = '';
+
       /* Data awal dari Update_Opsar_Terbaru_Datar.csv */
       const EMBEDDED_OPSAR_CSV = [
         'Sistem,Siklus,Stasiun,Realisasi,Target',
@@ -1612,10 +1652,13 @@
             activeSystem: SYSTEM_META[obj.activeSystem] ? obj.activeSystem : 'lift',
             viewMode: obj.viewMode === '3cards' ? '3cards' : '1tab',
             calcMode: obj.calcMode === 'unit' ? 'unit' : 'avg',
-            spreadsheetUrl: typeof obj.spreadsheetUrl === 'string' ? obj.spreadsheetUrl : '',
-            autoSync: Boolean(obj.autoSync),
+            spreadsheetUrl: typeof obj.spreadsheetUrl === 'string' && obj.spreadsheetUrl.trim()
+              ? obj.spreadsheetUrl.trim()
+              : DEFAULT_CSV_URL,
+            autoSync: obj.autoSync !== undefined ? Boolean(obj.autoSync) : Boolean(DEFAULT_CSV_URL),
             sourceName: typeof obj.sourceName === 'string' && obj.sourceName ? obj.sourceName : 'Update Opsar',
             lastSync: typeof obj.lastSync === 'string' ? obj.lastSync : '',
+            syncStatus: typeof obj.syncStatus === 'string' ? obj.syncStatus : 'local',
             systems: mergedSystems
           };
         } catch {
@@ -1693,16 +1736,39 @@
         return updated;
       }
 
-      function checkLocalProtocol() {
+      function withCacheBuster(url) {
+        try {
+          const u = new URL(url);
+          u.searchParams.set('_t', String(Date.now()));
+          return u.toString();
+        } catch {
+          const sep = url.includes('?') ? '&' : '?';
+          return `${url}${sep}_t=${Date.now()}`;
+        }
+      }
+
+      function isLocalProtocol() {
         const proto = String(window.location.protocol || '').toLowerCase();
-        const isLocal = proto === 'file:' || proto === 'content:' || proto === 'blob:';
+        return proto === 'file:' || proto === 'content:' || proto === 'blob:';
+      }
+
+      function checkLocalProtocol() {
         const noticeEl = document.getElementById('localProtocolNotice');
-        if (noticeEl) noticeEl.style.display = isLocal ? 'block' : 'none';
+        if (noticeEl) noticeEl.style.display = isLocalProtocol() ? 'block' : 'none';
       }
 
       function renderHeader() {
+        const statusMap = {
+          live: { text: 'Live', cls: 'live' },
+          error: { text: 'Error', cls: 'error' },
+          local: { text: 'Lokal', cls: 'local' }
+        };
+        const stInfo = statusMap[state.syncStatus] || statusMap.local;
+
         const subEl = document.getElementById('headerSub');
-        if (subEl) subEl.textContent = `4 Stasiun KCIC • ${state.sourceName}`;
+        if (subEl) {
+          subEl.innerHTML = `4 Stasiun KCIC • ${esc(state.sourceName)} <span class="sync-badge ${stInfo.cls}">${stInfo.text}</span>`;
+        }
 
         const isThreeCards = state.viewMode === '3cards';
         const viewBtn = document.getElementById('btnToggleViewMode');
@@ -1728,8 +1794,9 @@
 
         const footerEl = document.getElementById('microFooter');
         if (footerEl) {
+          const syncLabel = state.lastSync ? `Sync ${state.lastSync}` : 'Belum sync live';
           footerEl.textContent =
-            `4 Stasiun KCIC • ${state.sourceName}${state.lastSync ? ' • Sync ' + state.lastSync : ''} • Tersimpan lokal`;
+            `4 Stasiun KCIC • ${state.sourceName} • Status: ${stInfo.text} • ${syncLabel}`;
         }
       }
 
@@ -2205,7 +2272,8 @@
         const timeoutId = setTimeout(() => controller.abort(), 8000);
 
         try {
-          const res = await fetch(norm.url, { signal: controller.signal, cache: 'no-store' });
+          const fetchUrl = withCacheBuster(norm.url);
+          const res = await fetch(fetchUrl, { signal: controller.signal, cache: 'no-store' });
           clearTimeout(timeoutId);
           if (!res.ok) {
             throw new Error(`HTTP ${res.status}`);
@@ -2219,6 +2287,7 @@
             throw new Error('Baris data CSV tidak dikenali.');
           }
           state.spreadsheetUrl = norm.url;
+          state.syncStatus = 'live';
           applyParsedCsvData(result.data, `Live CSV (${result.mode})`);
           if (!silent) {
             closeModal('spreadsheetModal');
@@ -2226,11 +2295,13 @@
           }
         } catch (err) {
           clearTimeout(timeoutId);
+          state.syncStatus = 'error';
+          saveState();
+          renderHeader();
           if (silent) return;
-          const isLocalProto = ['file:', 'content:', 'blob:'].includes(String(window.location.protocol || '').toLowerCase());
           if (err && err.name === 'AbortError') {
             showToast('Waktu tunggu habis saat mengambil CSV.', 'warn');
-          } else if (isLocalProto) {
+          } else if (isLocalProtocol()) {
             showToast('Gagal ambil URL dari file lokal. Gunakan Pilih File CSV atau Tempel CSV.', 'warn');
           } else {
             const detail = err && err.message ? err.message : 'Koneksi/CORS diblokir.';
@@ -2360,6 +2431,7 @@
 
         document.getElementById('btnResetDefaultCsv').addEventListener('click', () => {
           const parsed = parseSpreadsheetCsv(EMBEDDED_OPSAR_CSV);
+          state.syncStatus = 'local';
           applyParsedCsvData(parsed.data, 'Update Opsar');
           document.getElementById('pasteCsvTextarea').value = EMBEDDED_OPSAR_CSV;
           closeModal('spreadsheetModal');
@@ -2392,6 +2464,12 @@
         bindEvents();
         configureAutoSyncTimer();
         renderAll();
+
+        // Auto-sync bawaan saat halaman dibuka di hosting HTTPS jika URL CSV tersedia
+        const startupUrl = state.spreadsheetUrl || DEFAULT_CSV_URL;
+        if (startupUrl && !isLocalProtocol()) {
+          syncFromUrl(startupUrl, false, true);
+        }
       }
 
       initApp();
