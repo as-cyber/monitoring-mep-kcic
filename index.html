@@ -1,0 +1,2404 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover" />
+  <title>Progres Pemeliharaan Stasiun KCIC</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-outer: #E4E8EE;
+      --bg-app: #F3F5F8;
+      --surface: #FFFFFF;
+      --surface-soft: #F8FAFC;
+      --border: #E2E8F0;
+      --border-light: #EEF2F6;
+      --text: #0F172A;
+      --text-sub: #334155;
+      --text-muted: #64748B;
+      --text-faint: #94A3B8;
+      --seg-bg: #E5E9F0;
+      --track: #EEF2F6;
+      --primary: #1D4ED8;
+      --primary-bg: #EFF6FF;
+      --primary-border: #BFDBFE;
+      --green: #059669;
+      --green-bg: #ECFDF5;
+      --green-bar: #00A66C;
+      --shadow-card: 0 2px 10px rgba(15, 23, 42, 0.045), 0 1px 2px rgba(15, 23, 42, 0.03);
+      --shadow-pill: 0 1px 3px rgba(15, 23, 42, 0.07);
+      --radius-card: 16px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      min-height: 100%;
+      overflow-x: hidden;
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: var(--bg-outer);
+      color: var(--text);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+    }
+
+    .app-shell {
+      width: 100%;
+      max-width: 412px;
+      min-height: 100dvh;
+      background: var(--bg-app);
+      padding: 12px 14px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      box-shadow: 0 0 30px rgba(15, 23, 42, 0.07);
+    }
+
+    .tnum {
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Header */
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      min-height: 44px;
+    }
+
+    .header-left {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .header-title {
+      font-size: 16.5px;
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      color: var(--text);
+      line-height: 1.15;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .header-sub {
+      font-size: 10.5px;
+      font-weight: 500;
+      color: var(--text-muted);
+      margin-top: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-shrink: 0;
+    }
+
+    .hdr-pill {
+      height: 30px;
+      padding: 0 9px;
+      border-radius: 999px;
+      border: 1px solid var(--primary-border);
+      background: var(--primary-bg);
+      color: var(--primary);
+      font-family: inherit;
+      font-size: 10.5px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      box-shadow: var(--shadow-pill);
+      transition: transform 0.12s ease, background 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .hdr-pill:active {
+      transform: scale(0.95);
+    }
+
+    .hdr-pill.active-mode {
+      background: var(--green-bg);
+      border-color: #A7F3D0;
+      color: var(--green);
+    }
+
+    .hdr-icon {
+      width: 30px;
+      height: 30px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-sub);
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: var(--shadow-pill);
+      transition: transform 0.12s ease;
+    }
+
+    .hdr-icon:active {
+      transform: scale(0.94);
+    }
+
+    .hdr-icon.spinning .spin-glyph {
+      display: inline-block;
+      animation: spin 0.75s linear infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    /* Notice Banner for Local Protocol */
+    .local-note {
+      background: #FFFBEB;
+      border: 1px solid #FDE68A;
+      color: #92400E;
+      border-radius: 12px;
+      padding: 8px 10px;
+      font-size: 10.5px;
+      line-height: 1.42;
+      font-weight: 500;
+    }
+
+    /* 3 System Tabs */
+    .seg-bar {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 3px;
+      background: var(--seg-bg);
+      border-radius: 12px;
+      padding: 3px;
+      height: 38px;
+    }
+
+    .seg-btn {
+      border: none;
+      background: transparent;
+      border-radius: 9px;
+      font-family: inherit;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--text-muted);
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.15s ease;
+    }
+
+    .seg-btn.active {
+      background: var(--surface);
+      color: var(--text);
+      font-weight: 700;
+      box-shadow: var(--shadow-pill);
+    }
+
+    /* Summary Card */
+    .summary-card {
+      background: var(--surface);
+      border-radius: var(--radius-card);
+      padding: 13px 14px 11px;
+      box-shadow: var(--shadow-card);
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .summary-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .summary-left {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .summary-label-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 3px;
+    }
+
+    .summary-label {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+
+    .mini-toggle {
+      display: inline-flex;
+      background: var(--seg-bg);
+      border-radius: 999px;
+      padding: 2px;
+      gap: 1px;
+    }
+
+    .mini-toggle button {
+      border: none;
+      background: transparent;
+      border-radius: 999px;
+      padding: 2px 7px;
+      font-family: inherit;
+      font-size: 9.5px;
+      font-weight: 700;
+      color: var(--text-muted);
+      cursor: pointer;
+    }
+
+    .mini-toggle button.active {
+      background: var(--surface);
+      color: var(--primary);
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);
+    }
+
+    .summary-pct {
+      font-size: 31px;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1.05;
+      color: var(--text);
+    }
+
+    .summary-meta {
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--text-muted);
+      margin-top: 3px;
+    }
+
+    .donut-wrap {
+      width: 66px;
+      height: 66px;
+      position: relative;
+      flex-shrink: 0;
+    }
+
+    .donut-wrap svg {
+      width: 66px;
+      height: 66px;
+      transform: rotate(-90deg);
+    }
+
+    .donut-center {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .bar-track {
+      width: 100%;
+      height: 8px;
+      border-radius: 999px;
+      background: var(--track);
+      overflow: hidden;
+    }
+
+    .bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.25s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.2s ease;
+    }
+
+    .summary-footer {
+      border-top: 1px solid var(--border-light);
+      padding-top: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 11px;
+      color: var(--text-sub);
+      font-weight: 600;
+    }
+
+    /* Section Header */
+    .list-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 2px;
+    }
+
+    .list-head-left {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+
+    .list-head-right {
+      font-size: 10px;
+      font-weight: 500;
+      color: var(--text-faint);
+    }
+
+    /* Station List & 3 Systems Mode */
+    .station-list, .three-cards-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .station-card, .sys-mini-card {
+      background: var(--surface);
+      border-radius: 14px;
+      padding: 10px 12px;
+      box-shadow: var(--shadow-card);
+      cursor: pointer;
+      border: 1px solid transparent;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      transition: transform 0.12s ease, border-color 0.15s ease;
+    }
+
+    .station-card:active, .sys-mini-card:active {
+      border-color: var(--primary-border);
+      transform: scale(0.992);
+    }
+
+    .station-row, .sys-mini-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .station-name-wrap {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .station-name, .sys-mini-title {
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--text);
+      letter-spacing: -0.01em;
+    }
+
+    .sys-mini-sub {
+      font-size: 10.5px;
+      font-weight: 500;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 9.5px;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .status-dot {
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+    }
+
+    .station-metrics {
+      display: flex;
+      align-items: baseline;
+      gap: 5px;
+      flex-shrink: 0;
+    }
+
+    .station-unit {
+      font-size: 10.5px;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .station-backlog-tag {
+      font-size: 9.5px;
+      font-weight: 700;
+      color: var(--text-sub);
+      background: var(--surface-soft);
+      border: 1px solid var(--border-light);
+      padding: 1px 5px;
+      border-radius: 6px;
+      white-space: nowrap;
+    }
+
+    .station-pct, .sys-mini-pct {
+      font-size: 13.5px;
+      font-weight: 800;
+      color: var(--text);
+      min-width: 48px;
+      text-align: right;
+    }
+
+    /* Daftar Ringkas 4 Stasiun di dalam Mode 3 Kartu */
+    .sys-st-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-top: 4px;
+      padding-top: 8px;
+      border-top: 1px solid var(--border-light);
+    }
+
+    .sys-st-row {
+      display: grid;
+      grid-template-columns: 76px 1fr auto;
+      align-items: center;
+      gap: 8px;
+      padding: 4px 6px;
+      border-radius: 8px;
+      background: var(--surface-soft);
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: background 0.12s ease, border-color 0.12s ease;
+    }
+
+    .sys-st-row:active {
+      background: var(--primary-bg);
+      border-color: var(--primary-border);
+    }
+
+    .sys-st-name {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .sys-st-bar {
+      width: 100%;
+      height: 6px;
+      border-radius: 999px;
+      background: var(--track);
+      overflow: hidden;
+    }
+
+    .sys-st-val {
+      display: flex;
+      align-items: baseline;
+      gap: 5px;
+      font-size: 10.5px;
+      white-space: nowrap;
+    }
+
+    .sys-st-unit {
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .sys-st-pct {
+      font-weight: 800;
+      min-width: 40px;
+      text-align: right;
+    }
+
+    .station-note {
+      font-size: 10px;
+      color: var(--text-sub);
+      background: var(--surface-soft);
+      border-left: 2.5px solid var(--primary-border);
+      padding: 3px 8px;
+      border-radius: 0 6px 6px 0;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .cross-sys-row {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 4px;
+    }
+
+    .cross-chip {
+      font-size: 9.2px;
+      font-weight: 700;
+      color: var(--text-muted);
+      background: var(--surface-soft);
+      border: 1px solid var(--border-light);
+      border-radius: 6px;
+      padding: 1.5px 5.5px;
+      white-space: nowrap;
+    }
+
+    .cross-chip.current {
+      color: var(--primary);
+      background: var(--primary-bg);
+      border-color: var(--primary-border);
+    }
+
+    .summary-hilow {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 10px;
+      color: var(--text-muted);
+      background: var(--surface-soft);
+      border: 1px solid var(--border-light);
+      border-radius: 9px;
+      padding: 5px 8px;
+    }
+
+    .station-bottom {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .station-bar {
+      flex: 1;
+      height: 7px;
+    }
+
+    .quick-step {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+
+    .qbtn {
+      height: 24px;
+      min-width: 28px;
+      padding: 0 6px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      color: var(--text-sub);
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .qbtn:active {
+      transform: scale(0.92);
+      background: var(--primary-bg);
+      border-color: var(--primary-border);
+      color: var(--primary);
+    }
+
+    /* Bottom Action Row */
+    .action-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin-top: auto;
+      padding-top: 2px;
+    }
+
+    .act-btn {
+      height: 36px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      cursor: pointer;
+      box-shadow: var(--shadow-pill);
+    }
+
+    .act-btn:active {
+      transform: scale(0.96);
+    }
+
+    .act-btn.primary {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #FFFFFF;
+    }
+
+    .micro-footer {
+      text-align: center;
+      font-size: 9.5px;
+      font-weight: 500;
+      color: var(--text-faint);
+    }
+
+    /* Bottom Sheet Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.45);
+      backdrop-filter: blur(2px);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      z-index: 1000;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .sheet {
+      width: 100%;
+      max-width: 412px;
+      max-height: 88vh;
+      background: #FFFFFF;
+      border-radius: 22px 22px 0 0;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 -8px 30px rgba(15, 23, 42, 0.16);
+    }
+
+    .modal-backdrop.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .sheet {
+      width: 100%;
+      max-width: 412px;
+      max-height: 90dvh;
+      background: var(--surface);
+      border-radius: 20px 20px 0 0;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      transform: translateY(100%);
+      transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+      box-shadow: 0 -8px 30px rgba(15, 23, 42, 0.14);
+    }
+
+    .modal-backdrop.open .sheet {
+      transform: translateY(0);
+    }
+
+    .sheet-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 13px 15px;
+      border-bottom: 1px solid var(--border-light);
+      flex-shrink: 0;
+    }
+
+    .sheet-title {
+      font-size: 14.5px;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .sheet-sub {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 1px;
+    }
+
+    .close-btn {
+      width: 30px;
+      height: 30px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      color: var(--text-sub);
+      font-size: 16px;
+      line-height: 1;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .sheet-body {
+      padding: 13px 15px 20px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+    }
+
+    .section-card {
+      background: var(--surface-soft);
+      border: 1px solid var(--border-light);
+      border-radius: 14px;
+      padding: 11px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .sync-card {
+      background: #F8FAFF;
+      border: 1.5px solid var(--primary-border);
+      border-radius: 14px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .section-title {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .section-desc {
+      font-size: 10.5px;
+      color: var(--text-sub);
+      line-height: 1.42;
+    }
+
+    .text-input, .text-area {
+      width: 100%;
+      border: 1px solid #CBD5E1;
+      border-radius: 10px;
+      padding: 7px 10px;
+      font-family: inherit;
+      font-size: 11.5px;
+      color: var(--text);
+      background: #FFFFFF;
+      outline: none;
+    }
+
+    .text-input {
+      height: 36px;
+    }
+
+    .text-area {
+      min-height: 76px;
+      resize: vertical;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 10.5px;
+    }
+
+    .text-input:focus, .text-area:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.12);
+    }
+
+    .btn-row-2 {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 6px;
+    }
+
+    .btn-primary, .btn-outline, .btn-muted {
+      height: 34px;
+      border-radius: 10px;
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      padding: 0 8px;
+      white-space: nowrap;
+      text-decoration: none;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      border: 1px solid var(--primary);
+      color: #FFFFFF;
+    }
+
+    .btn-outline {
+      background: #FFFFFF;
+      border: 1px solid var(--primary-border);
+      color: var(--primary);
+    }
+
+    .btn-muted {
+      background: #FFFFFF;
+      border: 1px solid var(--border);
+      color: var(--text-sub);
+    }
+
+    .autosync-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-top: 2px;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-sub);
+    }
+
+    .switch {
+      position: relative;
+      display: inline-block;
+      width: 40px;
+      height: 22px;
+      flex-shrink: 0;
+    }
+
+    .switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .slider {
+      position: absolute;
+      cursor: pointer;
+      inset: 0;
+      background-color: #CBD5E1;
+      transition: 0.2s;
+      border-radius: 999px;
+    }
+
+    .slider:before {
+      position: absolute;
+      content: "";
+      height: 16px;
+      width: 16px;
+      left: 3px;
+      bottom: 3px;
+      background-color: #FFFFFF;
+      transition: 0.2s;
+      border-radius: 50%;
+    }
+
+    .switch input:checked + .slider {
+      background-color: var(--primary);
+    }
+
+    .switch input:checked + .slider:before {
+      transform: translateX(18px);
+    }
+
+    .link-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .link-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: #FFFFFF;
+      border: 1px solid var(--border-light);
+      border-radius: 10px;
+      padding: 7px 10px;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .link-anchor {
+      color: var(--primary);
+      font-weight: 700;
+      text-decoration: none;
+      white-space: nowrap;
+    }
+
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+    }
+
+    .metric-cell {
+      background: var(--surface-soft);
+      border: 1px solid var(--border-light);
+      border-radius: 10px;
+      padding: 8px 4px;
+      text-align: center;
+    }
+
+    .metric-k {
+      font-size: 9px;
+      font-weight: 700;
+      color: var(--text-muted);
+      text-transform: uppercase;
+    }
+
+    .metric-v {
+      font-size: 13.5px;
+      font-weight: 800;
+      color: var(--text);
+      margin-top: 2px;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1.25fr 0.75fr;
+      gap: 8px;
+    }
+
+    .field-label {
+      display: block;
+      font-size: 10.5px;
+      font-weight: 700;
+      color: var(--text-sub);
+      margin-bottom: 4px;
+    }
+
+    .stepper {
+      display: flex;
+      align-items: center;
+      border: 1px solid #CBD5E1;
+      border-radius: 10px;
+      overflow: hidden;
+      height: 36px;
+      background: #FFFFFF;
+    }
+
+    .stepper button {
+      width: 36px;
+      height: 100%;
+      border: none;
+      background: var(--surface-soft);
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text);
+      cursor: pointer;
+    }
+
+    .stepper input {
+      flex: 1;
+      min-width: 0;
+      height: 100%;
+      border: none;
+      text-align: center;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--text);
+      outline: none;
+    }
+
+    .wa-box {
+      background: #FFFFFF;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 10px;
+      font-size: 11px;
+      line-height: 1.45;
+      color: var(--text-sub);
+      white-space: pre-wrap;
+      max-height: 185px;
+      overflow-y: auto;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 18px;
+      transform: translateX(-50%) translateY(20px);
+      max-width: 380px;
+      width: calc(100% - 28px);
+      background: #0F172A;
+      color: #FFFFFF;
+      padding: 9px 13px;
+      border-radius: 12px;
+      font-size: 11.5px;
+      font-weight: 600;
+      line-height: 1.35;
+      text-align: center;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.24);
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.2s ease;
+      z-index: 80;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .toast.ok {
+      background: #065F46;
+    }
+
+    .toast.warn {
+      background: #92400E;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Header -->
+    <header class="header">
+      <div class="header-left">
+        <h1 class="header-title">Progres Pemeliharaan</h1>
+        <p class="header-sub" id="headerSub">4 Stasiun KCIC • Update Opsar</p>
+      </div>
+      <div class="header-actions">
+        <button type="button" class="hdr-pill" id="btnToggleViewMode" title="Beralih antara Mode 1 Tab dan 3 Sistem">
+          3 Sistem
+        </button>
+        <button type="button" class="hdr-pill" id="btnOpenSpreadsheet" title="Pengaturan CSV &amp; 10 Link Google Sheets">
+          CSV / Link
+        </button>
+        <button type="button" class="hdr-icon" id="btnSyncTop" title="Sinkronkan CSV sekarang" aria-label="Sinkronkan CSV">
+          <span class="spin-glyph">↻</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Catatan Alamat Lokal (content:// atau file://) -->
+    <div class="local-note" id="localProtocolNotice" style="display:none;">
+      <strong>Akses File Lokal (content:// / file://):</strong> Sinkronisasi URL eksternal bekerja paling optimal melalui hosting HTTPS. Fitur <strong>Pilih File CSV</strong>, <strong>Tempel CSV</strong>, tombol <strong>-1 / +1</strong>, dan edit detail tetap berjalan penuh.
+    </div>
+
+    <!-- 3 Tab Sistem Terpisah (Mode 1 Tab Utama) -->
+    <nav class="seg-bar" id="sysSegBar" aria-label="Pilihan Sistem">
+      <button type="button" class="seg-btn active" data-sys="lift">Lift / Esc</button>
+      <button type="button" class="seg-btn" data-sys="hvac_stasiun">HVAC Stasiun</button>
+      <button type="button" class="seg-btn" data-sys="hvac_tenant">HVAC Tenant</button>
+    </nav>
+
+    <!-- Kartu Ringkasan Sistem Aktif -->
+    <section class="summary-card" id="summaryCard" aria-label="Ringkasan Progres Sistem"></section>
+
+    <!-- Header Daftar 4 Stasiun -->
+    <div class="list-head" id="listHead">
+      <span class="list-head-left">PROGRES PER STASIUN</span>
+      <span class="list-head-right">Ketuk kartu untuk detail</span>
+    </div>
+
+    <!-- Daftar 4 Stasiun / Ringkasan 3 Sistem -->
+    <section class="station-list" id="stationList" aria-label="Progres per Stasiun"></section>
+
+    <!-- Tombol Aksi Bawah -->
+    <div class="action-row">
+      <button type="button" class="act-btn primary" id="btnSheetAction">Spreadsheet</button>
+      <button type="button" class="act-btn" id="btnPasteAction">Tempel CSV</button>
+      <button type="button" class="act-btn" id="btnWaAction">Rekap WA</button>
+    </div>
+
+    <p class="micro-footer tnum" id="microFooter">4 Stasiun KCIC • Update Opsar • Tersimpan lokal</p>
+  </div>
+
+  <!-- Modal Spreadsheet / CSV / 10 Link -->
+  <div class="modal-backdrop" id="spreadsheetModal" aria-hidden="true">
+    <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+      <div class="sheet-head">
+        <div>
+          <div class="sheet-title" id="sheetTitle">Sinkronisasi CSV &amp; Link</div>
+          <div class="sheet-sub">URL CSV Kustom, file lokal &amp; 10 tautan Google Sheets</div>
+        </div>
+        <button type="button" class="close-btn" data-close="spreadsheetModal" aria-label="Tutup">×</button>
+      </div>
+      <div class="sheet-body">
+        <div class="sync-card">
+          <div class="section-title">URL CSV Kustom</div>
+          <p class="section-desc">
+            Spasi, <code>httphttps://</code>, atau tanda kutip/backtick dibersihkan otomatis. Tautan Google Sheets <code>/edit</code> atau <code>/d/&lt;ID&gt;/view</code> otomatis diubah ke <code>/export?format=csv</code>.
+          </p>
+          <input
+            type="url"
+            id="csvUrlInput"
+            class="text-input"
+            placeholder="https://docs.google.com/spreadsheets/d/.../export?format=csv"
+            autocomplete="off"
+          />
+          <div class="btn-row-2">
+            <button type="button" class="btn-primary" id="btnSaveAndSync">Simpan &amp; Sync</button>
+            <button type="button" class="btn-outline" id="btnSyncNow">Sync ↻</button>
+          </div>
+          <div class="btn-row-2">
+            <button type="button" class="btn-muted" id="btnResetDefaultCsv">Muat CSV Bawaan</button>
+            <label class="btn-muted" style="cursor:pointer;">
+              Pilih File CSV
+              <input type="file" id="csvFileInput" accept=".csv,text/csv" style="display:none;" />
+            </label>
+          </div>
+          <button type="button" class="btn-outline" id="btnOpenPasteFromModal" style="width:100%;">Tempel CSV</button>
+          <div class="autosync-row">
+            <span>Auto-Sync Berkala (tiap 5 menit)</span>
+            <label class="switch" aria-label="Auto-Sync tiap 5 menit">
+              <input type="checkbox" id="autoSyncToggle" />
+              <span class="slider"></span>
+            </label>
+          </div>
+        </div>
+
+        <div class="section-card" id="pasteCsvSection">
+          <div class="section-title">Tempel Teks CSV</div>
+          <p class="section-desc">
+            Mendukung format datar (<code>Sistem,Siklus,Stasiun,Realisasi,Target</code>) maupun blok matriks <code>Update Opsar</code>.
+          </p>
+          <textarea
+            id="pasteCsvTextarea"
+            class="text-area"
+            placeholder="Sistem,Siklus,Stasiun,Realisasi,Target&#10;Lift & Escalator,Bulanan,Halim,11,23"
+          ></textarea>
+          <div class="btn-row-2">
+            <button type="button" class="btn-primary" id="btnApplyPastedCsv">Terapkan CSV</button>
+            <button type="button" class="btn-muted" id="btnFillSampleCsv">Isi Data Awal</button>
+          </div>
+        </div>
+
+        <div class="section-card">
+          <div class="section-title">10 Tautan Google Sheets Terhubung</div>
+          <div class="link-list" id="tenLinksList"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Detail Stasiun -->
+  <div class="modal-backdrop" id="detailModal" aria-hidden="true">
+    <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="detailTitle">
+      <div class="sheet-head">
+        <div>
+          <div class="sheet-title" id="detailTitle">Detail Stasiun</div>
+          <div class="sheet-sub" id="detailSub">Pembaruan unit, catatan &amp; rekap temuan</div>
+        </div>
+        <button type="button" class="close-btn" data-close="detailModal" aria-label="Tutup">×</button>
+      </div>
+      <div class="sheet-body" id="detailBody"></div>
+    </div>
+  </div>
+
+  <!-- Modal Rekap WA -->
+  <div class="modal-backdrop" id="waModal" aria-hidden="true">
+    <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="waTitle">
+      <div class="sheet-head">
+        <div>
+          <div class="sheet-title" id="waTitle">Rekap Siap Kirim WhatsApp</div>
+          <div class="sheet-sub">Ringkasan 3 sistem &amp; 4 stasiun KCIC</div>
+        </div>
+        <button type="button" class="close-btn" data-close="waModal" aria-label="Tutup">×</button>
+      </div>
+      <div class="sheet-body">
+        <div class="wa-box tnum" id="waPreview"></div>
+        <button type="button" class="btn-primary" id="btnCopyWa" style="height:38px;width:100%;">Salin Rekap WA</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (() => {
+      'use strict';
+
+      const STORAGE_KEY = 'kcic_progres_mep_v5';
+      const AUTO_SYNC_MS = 5 * 60 * 1000;
+
+      /* Data awal dari Update_Opsar_Terbaru_Datar.csv */
+      const EMBEDDED_OPSAR_CSV = [
+        'Sistem,Siklus,Stasiun,Realisasi,Target',
+        'Lift & Escalator,Bulanan,Halim,11,23',
+        'Lift & Escalator,Bulanan,Karawang,7,7',
+        'Lift & Escalator,Bulanan,Padalarang,14,14',
+        'Lift & Escalator,Bulanan,Tegalluar,13,20',
+        'HVAC Stasiun,Q4,Halim,191,172',
+        'HVAC Stasiun,Q4,Karawang,76,79',
+        'HVAC Stasiun,Q4,Padalarang,61,85',
+        'HVAC Stasiun,Q4,Tegalluar,43,104',
+        'HVAC Tenant,Q4,Halim,91,89',
+        'HVAC Tenant,Q4,Karawang,5,50',
+        'HVAC Tenant,Q4,Padalarang,58,73',
+        'HVAC Tenant,Q4,Tegalluar,7,27'
+      ].join('\n');
+
+      const SYSTEM_META = {
+        lift: { key: 'lift', tab: 'Lift / Esc', name: 'Lift & Escalator', siklus: 'Bulanan' },
+        hvac_stasiun: { key: 'hvac_stasiun', tab: 'HVAC Stasiun', name: 'HVAC Stasiun', siklus: 'Q4' },
+        hvac_tenant: { key: 'hvac_tenant', tab: 'HVAC Tenant', name: 'HVAC Tenant', siklus: 'Q4' }
+      };
+
+      const STATION_NAMES = ['Halim', 'Karawang', 'Padalarang', 'Tegalluar'];
+
+      const STATION_FINDINGS_URL = {
+        Halim: 'https://docs.google.com/spreadsheets/d/18mYcFEYuLGsgjkklm_temuan_hlm/edit',
+        Karawang: 'https://docs.google.com/spreadsheets/d/18mYcFEYuLGsgjkklm_temuan_krw/edit',
+        Padalarang: 'https://docs.google.com/spreadsheets/d/18mYcFEYuLGsgjkklm_temuan_pdg/edit',
+        Tegalluar: 'https://docs.google.com/spreadsheets/d/18mYcFEYuLGsgjkklm_temuan_tgr/edit'
+      };
+
+      /* 10 Tautan Google Sheets Terhubung */
+      const TEN_GOOGLE_SHEETS = [
+        { label: '1. Update Opsar', url: 'https://docs.google.com/spreadsheets/d/18mYcFEYuLGsgjkklm_opsar/edit' },
+        { label: '2. Program Lift & Escalator', url: 'https://docs.google.com/spreadsheets/d/18mYcFEYuLGsgjkklm_prog_lift/edit' },
+        { label: '3. Program HVAC Stasiun', url: 'https://docs.google.com/spreadsheets/d/18mYcFEYuLGsgjkklm_prog_hvac_st/edit' },
+        { label: '4. Program HVAC Tenant', url: 'https://docs.google.com/spreadsheets/d/18mYcFEYuLGsgjkklm_prog_hvac_tn/edit' },
+        { label: '5. Log Gangguan MEP', url: 'https://docs.google.com/spreadsheets/d/18mYcFEYuLGsgjkklm_log_gangguan/edit' },
+        { label: '6. Rekap Temuan Halim (HLM)', url: STATION_FINDINGS_URL.Halim },
+        { label: '7. Rekap Temuan Karawang (KRW)', url: STATION_FINDINGS_URL.Karawang },
+        { label: '8. Rekap Temuan Padalarang (PDG)', url: STATION_FINDINGS_URL.Padalarang },
+        { label: '9. Rekap Temuan Tegalluar (TGR)', url: STATION_FINDINGS_URL.Tegalluar },
+        { label: '10. Rekap Bulanan & Q4 KCIC', url: 'https://docs.google.com/spreadsheets/d/18mYcFEYuLGsgjkklm_rekap_q4/edit' }
+      ];
+
+      function formatPct(val, decimals = 1) {
+        const num = Number.isFinite(val) ? val : 0;
+        return `${num.toLocaleString('id-ID', {
+          minimumFractionDigits: decimals,
+          maximumFractionDigits: decimals
+        })}%`;
+      }
+
+      function safePct(real, target) {
+        const r = Number(real) || 0;
+        const t = Number(target) || 0;
+        if (t <= 0) return 0;
+        return (r / t) * 100;
+      }
+
+      function getStatus(pct) {
+        if (pct >= 95) {
+          return { label: 'Tercapai', color: '#059669', bg: '#ECFDF5', bar: '#00A66C' };
+        }
+        if (pct >= 70) {
+          return { label: 'Baik', color: '#0284C7', bg: '#F0F9FF', bar: '#0284C7' };
+        }
+        if (pct >= 50) {
+          return { label: 'Berjalan', color: '#D97706', bg: '#FFFBEB', bar: '#D97706' };
+        }
+        return { label: 'Rendah', color: '#DC2626', bg: '#FEF2F2', bar: '#DC2626' };
+      }
+
+      function normalizeSpreadsheetUrl(raw) {
+        let u = String(raw || '').trim();
+        if (!u) return { ok: false, url: '', message: 'Masukkan URL CSV atau Google Sheets terlebih dahulu.' };
+
+        u = u.replace(/^[`'"\s]+|[`'"\s]+$/g, '');
+        u = u.replace(/^httphttps:\/\//i, 'https://').replace(/^httpshttp:\/\//i, 'https://');
+        if (/^\/\//.test(u)) u = 'https:' + u;
+
+        if (!/^https?:\/\//i.test(u)) {
+          return { ok: false, url: u, message: 'URL harus diawali http:// atau https://.' };
+        }
+
+        const sheetsMatch = u.match(/^https?:\/\/docs\.google\.com\/spreadsheets\/d\/([a-zA-Z0-9-_]+)(?:\/(?:edit|view|pubhtml|htmledit)[^#?]*)?(?:[?#].*)?$/i);
+        if (sheetsMatch) {
+          const sheetId = sheetsMatch[1];
+          const gidMatch = u.match(/[?&#]gid=(\d+)/i);
+          const exportUrl = `https://docs.google.com/spreadsheets/d/${sheetId}/export?format=csv` + (gidMatch ? `&gid=${gidMatch[1]}` : '');
+          return {
+            ok: true,
+            url: exportUrl,
+            converted: exportUrl !== u,
+            message: exportUrl !== u ? 'Tautan Google Sheets dikonversi ke export?format=csv.' : 'URL siap disinkronkan.'
+          };
+        }
+
+        if (/^https?:\/\/drive\.google\.com\/file\/d\//i.test(u)) {
+          return {
+            ok: false,
+            url: u,
+            message: 'Tautan /file/d/ Google Drive bukan endpoint CSV langsung. Gunakan ekspor CSV Google Sheets, Pilih File CSV, atau Tempel CSV.'
+          };
+        }
+
+        return { ok: true, url: u, converted: false, message: 'URL siap disinkronkan.' };
+      }
+
+      function detectDelimiter(text) {
+        const sample = text.split('\n').slice(0, 6);
+        let commas = 0, semis = 0, tabs = 0;
+        for (const line of sample) {
+          commas += (line.match(/,/g) || []).length;
+          semis += (line.match(/;/g) || []).length;
+          tabs += (line.match(/\t/g) || []).length;
+        }
+        if (semis > commas && semis >= tabs) return ';';
+        if (tabs > commas && tabs > semis) return '\t';
+        return ',';
+      }
+
+      function splitCsvRows(text) {
+        const clean = String(text || '')
+          .replace(/^\uFEFF/, '')
+          .replace(/\r\n/g, '\n')
+          .replace(/\r/g, '\n');
+        const delim = detectDelimiter(clean);
+        const rows = [];
+        let row = [], cur = '', inQuotes = false;
+
+        for (let i = 0; i < clean.length; i++) {
+          const ch = clean[i];
+          const next = clean[i + 1];
+          if (inQuotes) {
+            if (ch === '"' && next === '"') {
+              cur += '"';
+              i++;
+            } else if (ch === '"') {
+              inQuotes = false;
+            } else {
+              cur += ch;
+            }
+          } else if (ch === '"') {
+            inQuotes = true;
+          } else if (ch === delim) {
+            row.push(cur.trim());
+            cur = '';
+          } else if (ch === '\n') {
+            row.push(cur.trim());
+            if (row.some((c) => c !== '')) rows.push(row);
+            row = [];
+            cur = '';
+          } else {
+            cur += ch;
+          }
+        }
+        row.push(cur.trim());
+        if (row.some((c) => c !== '')) rows.push(row);
+        return rows;
+      }
+
+      function normalizeSystemKey(raw) {
+        const u = String(raw || '').toUpperCase().trim();
+        if (!u) return null;
+        if (u.includes('LIFT') || u.includes('ESC') || u.includes('ESK')) return 'lift';
+        if (u.includes('TENANT')) return 'hvac_tenant';
+        if (u.includes('HVAC') || u.includes('STASIUN')) return 'hvac_stasiun';
+        return null;
+      }
+
+      function normalizeStationName(raw) {
+        const u = String(raw || '').toUpperCase().trim();
+        if (!u) return null;
+        if (u.includes('HALIM') || u === 'HLM') return 'Halim';
+        if (u.includes('KARAWANG') || u === 'KRW') return 'Karawang';
+        if (u.includes('PADALARANG') || u === 'PDG') return 'Padalarang';
+        if (u.includes('TEGALLUAR') || u === 'TGR') return 'Tegalluar';
+        return null;
+      }
+
+      function parseNumberValue(raw) {
+        const s = String(raw || '').trim();
+        if (!s || s === '/' || s === '-') return NaN;
+        const cleaned = s.replace(/\s+/g, '').replace(/\./g, '').replace(',', '.').replace(/[^\d.-]/g, '');
+        const n = Number(cleaned);
+        return Number.isFinite(n) ? n : NaN;
+      }
+
+      function parseSpreadsheetCsv(csvText) {
+        const rows = splitCsvRows(csvText);
+        const parsed = { lift: {}, hvac_stasiun: {}, hvac_tenant: {} };
+        let count = 0;
+
+        for (let h = 0; h < Math.min(rows.length, 8); h++) {
+          const upperCols = rows[h].map((c) => c.toUpperCase());
+          const iSys = upperCols.findIndex((c) => c.includes('SISTEM') || c.includes('SYSTEM') || c.includes('KATEGORI'));
+          const iSt = upperCols.findIndex((c) => c.includes('STASIUN') || c.includes('STATION'));
+          const iReal = upperCols.findIndex((c) => c.includes('REAL') || c.includes('ACTUAL') || c.includes('CAPAIAN'));
+          const iTgt = upperCols.findIndex((c) => c.includes('TARGET') || c.includes('PLAN') || c.includes('TOTAL'));
+
+          if (iSys !== -1 && iSt !== -1 && iReal !== -1 && iTgt !== -1) {
+            for (let r = h + 1; r < rows.length; r++) {
+              const sk = normalizeSystemKey(rows[r][iSys]);
+              const st = normalizeStationName(rows[r][iSt]);
+              const real = parseNumberValue(rows[r][iReal]);
+              const target = parseNumberValue(rows[r][iTgt]);
+              if (sk && st && Number.isFinite(real) && Number.isFinite(target) && target > 0) {
+                const cycleCell = rows[r][1] ? String(rows[r][1]).trim() : '';
+                parsed[sk][st] = {
+                  real: Math.max(0, Math.round(real)),
+                  target: Math.max(1, Math.round(target)),
+                  siklus: cycleCell || SYSTEM_META[sk].siklus
+                };
+                count++;
+              }
+            }
+            if (count > 0) return { data: parsed, count, mode: 'baris datar' };
+          }
+        }
+
+        let currentBlock = null;
+        for (let r = 0; r < rows.length; r++) {
+          const cols = rows[r];
+          const joinedUpper = cols.join(' ').toUpperCase();
+
+          const stationCols = [];
+          cols.forEach((cell, idx) => {
+            const st = normalizeStationName(cell);
+            if (st) stationCols.push({ st, idx });
+          });
+
+          if (stationCols.length >= 3 && !joinedUpper.includes('HVAC')) {
+            const r1 = rows[r + 1] || [];
+            const r2 = rows[r + 2] || [];
+            const r3 = rows[r + 3] || [];
+            const hasSlash = r2.some((c) => c === '/');
+            const targetRow = hasSlash ? r3 : r2;
+            stationCols.forEach(({ st, idx }) => {
+              const real = parseNumberValue(r1[idx]);
+              const target = parseNumberValue(targetRow[idx]);
+              if (Number.isFinite(real) && Number.isFinite(target) && target > 0) {
+                parsed.lift[st] = {
+                  real: Math.max(0, Math.round(real)),
+                  target: Math.max(1, Math.round(target)),
+                  siklus: 'Bulanan'
+                };
+                count++;
+              }
+            });
+            r += hasSlash ? 3 : 2;
+            continue;
+          }
+
+          if (joinedUpper.includes('HVAC STASIUN')) {
+            currentBlock = 'hvac_stasiun';
+            continue;
+          }
+          if (joinedUpper.includes('HVAC TENANT')) {
+            currentBlock = 'hvac_tenant';
+            continue;
+          }
+
+          if (currentBlock) {
+            const stIdx = cols.findIndex((c) => normalizeStationName(c) !== null);
+            if (stIdx !== -1) {
+              const st = normalizeStationName(cols[stIdx]);
+              const slashIdx = cols.findIndex((c, idx) => idx > stIdx && c === '/');
+              if (slashIdx !== -1) {
+                const real = parseNumberValue(cols[slashIdx - 1]);
+                const target = parseNumberValue(cols[slashIdx + 1]);
+                if (Number.isFinite(real) && Number.isFinite(target) && target > 0) {
+                  parsed[currentBlock][st] = {
+                    real: Math.max(0, Math.round(real)),
+                    target: Math.max(1, Math.round(target)),
+                    siklus: 'Q4'
+                  };
+                  count++;
+                }
+              } else {
+                const nums = cols.slice(stIdx + 1).map(parseNumberValue).filter((n) => Number.isFinite(n));
+                if (nums.length >= 2 && nums[1] > 0) {
+                  parsed[currentBlock][st] = {
+                    real: Math.max(0, Math.round(nums[0])),
+                    target: Math.max(1, Math.round(nums[1])),
+                    siklus: 'Q4'
+                  };
+                  count++;
+                }
+              }
+            }
+          }
+        }
+
+        return { data: parsed, count, mode: 'matriks Opsar' };
+      }
+
+      function buildInitialState() {
+        const { data } = parseSpreadsheetCsv(EMBEDDED_OPSAR_CSV);
+        const systems = {};
+
+        ['lift', 'hvac_stasiun', 'hvac_tenant'].forEach((sysKey) => {
+          const meta = SYSTEM_META[sysKey];
+          const map = data[sysKey] || {};
+          let detectedCycle = meta.siklus;
+
+          const stations = STATION_NAMES.map((name) => {
+            const entry = map[name] || { real: 0, target: 1, siklus: meta.siklus };
+            if (entry.siklus) detectedCycle = entry.siklus;
+            return {
+              name,
+              real: Number.isFinite(entry.real) ? entry.real : 0,
+              target: Number.isFinite(entry.target) && entry.target > 0 ? entry.target : 1,
+              catatan: ''
+            };
+          });
+
+          systems[sysKey] = {
+            ...meta,
+            siklus: detectedCycle,
+            stations
+          };
+        });
+
+        return {
+          activeSystem: 'lift',
+          viewMode: '1tab',
+          calcMode: 'avg',
+          spreadsheetUrl: '',
+          autoSync: false,
+          sourceName: 'Update Opsar',
+          lastSync: '',
+          systems
+        };
+      }
+
+      function isValidStateShape(obj) {
+        if (!obj || typeof obj !== 'object' || !obj.systems) return false;
+        return ['lift', 'hvac_stasiun', 'hvac_tenant'].every((k) => {
+          const s = obj.systems[k];
+          return s && Array.isArray(s.stations) && s.stations.length >= 4 &&
+            s.stations.every((st) => typeof st.name === 'string' && Number.isFinite(Number(st.real)) && Number(st.target) > 0);
+        });
+      }
+
+      function loadState() {
+        const fallback = buildInitialState();
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return fallback;
+          const obj = JSON.parse(raw);
+          if (!isValidStateShape(obj)) return fallback;
+
+          const mergedSystems = {};
+          ['lift', 'hvac_stasiun', 'hvac_tenant'].forEach((k) => {
+            const fbSys = fallback.systems[k];
+            const savedSys = obj.systems[k];
+            mergedSystems[k] = {
+              ...fbSys,
+              siklus: savedSys.siklus || fbSys.siklus,
+              stations: STATION_NAMES.map((stName) => {
+                const found = savedSys.stations.find((x) => x.name === stName);
+                const fbSt = fbSys.stations.find((x) => x.name === stName);
+                return {
+                  name: stName,
+                  real: found ? Math.max(0, Math.round(Number(found.real) || 0)) : fbSt.real,
+                  target: found ? Math.max(1, Math.round(Number(found.target) || 1)) : fbSt.target,
+                  catatan: found && typeof found.catatan === 'string' ? found.catatan : ''
+                };
+              })
+            };
+          });
+
+          return {
+            activeSystem: SYSTEM_META[obj.activeSystem] ? obj.activeSystem : 'lift',
+            viewMode: obj.viewMode === '3cards' ? '3cards' : '1tab',
+            calcMode: obj.calcMode === 'unit' ? 'unit' : 'avg',
+            spreadsheetUrl: typeof obj.spreadsheetUrl === 'string' ? obj.spreadsheetUrl : '',
+            autoSync: Boolean(obj.autoSync),
+            sourceName: typeof obj.sourceName === 'string' && obj.sourceName ? obj.sourceName : 'Update Opsar',
+            lastSync: typeof obj.lastSync === 'string' ? obj.lastSync : '',
+            systems: mergedSystems
+          };
+        } catch {
+          return fallback;
+        }
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch {
+          // Abaikan error penyimpanan lokal
+        }
+      }
+
+      let state = buildInitialState();
+      let toastTimer = null;
+      let autoSyncInterval = null;
+
+      function showToast(msg, variant = 'info') {
+        const el = document.getElementById('toast');
+        if (!el) return;
+        el.textContent = msg;
+        el.className = 'toast show' + (variant === 'ok' ? ' ok' : variant === 'warn' ? ' warn' : '');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          el.classList.remove('show');
+        }, 3000);
+      }
+
+      function esc(str) {
+        return String(str ?? '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      function computeSystemMetrics(sys) {
+        const sts = sys && Array.isArray(sys.stations) ? sys.stations : [];
+        const totReal = sts.reduce((acc, s) => acc + (Number(s.real) || 0), 0);
+        const totTarget = sts.reduce((acc, s) => acc + (Number(s.target) || 0), 0);
+        const backlog = sts.reduce((acc, s) => acc + Math.max(0, (Number(s.target) || 0) - (Number(s.real) || 0)), 0);
+        const avgPct = sts.length ? sts.reduce((acc, s) => acc + safePct(s.real, s.target), 0) / sts.length : 0;
+        const unitPct = safePct(totReal, totTarget);
+        return { totReal, totTarget, backlog, avgPct, unitPct };
+      }
+
+      function applyParsedCsvData(parsedObj, sourceLabel) {
+        let updated = 0;
+        ['lift', 'hvac_stasiun', 'hvac_tenant'].forEach((sysKey) => {
+          const sys = state.systems[sysKey];
+          const map = parsedObj[sysKey] || {};
+          sys.stations.forEach((st) => {
+            if (map[st.name]) {
+              st.real = map[st.name].real;
+              st.target = map[st.name].target;
+              if (map[st.name].siklus) {
+                sys.siklus = map[st.name].siklus;
+              }
+              updated++;
+            }
+          });
+        });
+
+        if (updated > 0) {
+          const now = new Date();
+          const tgl = now.toLocaleDateString('id-ID', { day: '2-digit', month: '2-digit' });
+          const jam = now.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+          state.sourceName = sourceLabel;
+          state.lastSync = `${tgl} ${jam}`;
+          saveState();
+          renderAll();
+        }
+        return updated;
+      }
+
+      function checkLocalProtocol() {
+        const proto = String(window.location.protocol || '').toLowerCase();
+        const isLocal = proto === 'file:' || proto === 'content:' || proto === 'blob:';
+        const noticeEl = document.getElementById('localProtocolNotice');
+        if (noticeEl) noticeEl.style.display = isLocal ? 'block' : 'none';
+      }
+
+      function renderHeader() {
+        const subEl = document.getElementById('headerSub');
+        if (subEl) subEl.textContent = `4 Stasiun KCIC • ${state.sourceName}`;
+
+        const isThreeCards = state.viewMode === '3cards';
+        const viewBtn = document.getElementById('btnToggleViewMode');
+        if (viewBtn) {
+          viewBtn.textContent = isThreeCards ? '1 Tab' : '3 Kartu';
+          viewBtn.classList.toggle('active-mode', isThreeCards);
+        }
+
+        const segBar = document.getElementById('sysSegBar');
+        if (segBar) {
+          segBar.style.display = isThreeCards ? 'none' : '';
+        }
+
+        const pill = document.getElementById('btnOpenSpreadsheet');
+        if (pill) {
+          pill.classList.toggle('active-mode', Boolean(state.spreadsheetUrl));
+          pill.textContent = state.spreadsheetUrl ? 'CSV ●' : 'CSV / Link';
+        }
+
+        document.querySelectorAll('.seg-btn').forEach((btn) => {
+          btn.classList.toggle('active', btn.dataset.sys === state.activeSystem);
+        });
+
+        const footerEl = document.getElementById('microFooter');
+        if (footerEl) {
+          footerEl.textContent =
+            `4 Stasiun KCIC • ${state.sourceName}${state.lastSync ? ' • Sync ' + state.lastSync : ''} • Tersimpan lokal`;
+        }
+      }
+
+      function renderSummary() {
+        const summaryEl = document.getElementById('summaryCard');
+        const listHeadEl = document.getElementById('listHead');
+        if (!summaryEl) return;
+
+        if (state.viewMode === '3cards') {
+          summaryEl.style.display = 'none';
+          if (listHeadEl) {
+            listHeadEl.innerHTML = `
+              <span class="list-head-left">RINGKASAN 3 SISTEM TERPISAH</span>
+              <span class="list-head-right">Ketuk sistem untuk Mode 1 Tab</span>
+            `;
+          }
+          return;
+        }
+
+        summaryEl.style.display = '';
+        if (listHeadEl) {
+          listHeadEl.innerHTML = `
+            <span class="list-head-left">PROGRES PER STASIUN</span>
+            <span class="list-head-right">Ketuk kartu untuk detail</span>
+          `;
+        }
+
+        const sys = state.systems[state.activeSystem] || state.systems.lift;
+        const m = computeSystemMetrics(sys);
+        const pct = state.calcMode === 'avg' ? m.avgPct : m.unitPct;
+        const st = getStatus(pct);
+        const r = 27;
+        const circ = 2 * Math.PI * r;
+        const clamped = Math.min(Math.max(pct, 0), 100);
+        const dashOffset = circ * (1 - clamped / 100);
+        const modeDesc = state.calcMode === 'avg' ? 'Rata-rata 4 stasiun' : 'Rasio total unit';
+        const sortedForHiLow = [...sys.stations].sort(
+          (a, b) => safePct(b.real, b.target) - safePct(a.real, a.target)
+        );
+        const topSt = sortedForHiLow[0];
+        const lowSt = sortedForHiLow[sortedForHiLow.length - 1];
+        const topPct = topSt ? safePct(topSt.real, topSt.target) : 0;
+        const lowPct = lowSt ? safePct(lowSt.real, lowSt.target) : 0;
+
+        summaryEl.innerHTML = `
+          <div class="summary-top">
+            <div class="summary-left">
+              <div class="summary-label-row">
+                <span class="summary-label">TOTAL PROGRES</span>
+                <div class="mini-toggle" role="group" aria-label="Mode Perhitungan">
+                  <button type="button" data-mode="avg" class="${state.calcMode === 'avg' ? 'active' : ''}">Avg</button>
+                  <button type="button" data-mode="unit" class="${state.calcMode === 'unit' ? 'active' : ''}">Unit</button>
+                </div>
+              </div>
+              <div class="summary-pct tnum">${formatPct(pct, 1)}</div>
+              <div class="summary-meta tnum">${modeDesc} • ${m.totReal}/${m.totTarget} unit</div>
+            </div>
+            <div class="donut-wrap" aria-label="${formatPct(pct, 1)}">
+              <svg viewBox="0 0 66 66">
+                <circle cx="33" cy="33" r="${r}" fill="none" stroke="#E5E7EB" stroke-width="6.5"></circle>
+                <circle cx="33" cy="33" r="${r}" fill="none" stroke="${st.bar}" stroke-width="6.5"
+                  stroke-linecap="round" stroke-dasharray="${circ.toFixed(2)}" stroke-dashoffset="${dashOffset.toFixed(2)}"></circle>
+              </svg>
+              <div class="donut-center tnum">${Math.round(pct)}%</div>
+            </div>
+          </div>
+          <div class="bar-track">
+            <div class="bar-fill" style="width:${clamped}%;background:${st.bar};"></div>
+          </div>
+          <div class="summary-hilow tnum">
+            <span>Tertinggi: <b>${esc(topSt ? topSt.name : '-')}</b> (${formatPct(topPct, 1)})</span>
+            <span>Terendah: <b>${esc(lowSt ? lowSt.name : '-')}</b> (${formatPct(lowPct, 1)})</span>
+          </div>
+          <div class="summary-footer tnum">
+            <span>${esc(sys.name)} • Siklus: <b>${esc(sys.siklus)}</b></span>
+            <span>Selesai ${m.totReal}/${m.totTarget} • Backlog <b>${m.backlog} unit</b></span>
+          </div>
+        `;
+
+        summaryEl.querySelectorAll('.mini-toggle button').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            state.calcMode = btn.dataset.mode;
+            saveState();
+            renderSummary();
+          });
+        });
+      }
+
+      function renderStations() {
+        const listEl = document.getElementById('stationList');
+        if (!listEl) return;
+
+        if (state.viewMode === '3cards') {
+          listEl.className = 'three-cards-grid';
+          listEl.innerHTML = ['lift', 'hvac_stasiun', 'hvac_tenant'].map((sysKey) => {
+            const sys = state.systems[sysKey];
+            const m = computeSystemMetrics(sys);
+            const pct = state.calcMode === 'avg' ? m.avgPct : m.unitPct;
+            const st = getStatus(pct);
+            const clamped = Math.min(Math.max(pct, 0), 100);
+            const sortedStations = [...sys.stations].sort(
+              (a, b) => safePct(b.real, b.target) - safePct(a.real, a.target)
+            );
+
+            const stationsHtml = sortedStations.map((item) => {
+              const sPct = safePct(item.real, item.target);
+              const sSt = getStatus(sPct);
+              const sClamped = Math.min(Math.max(sPct, 0), 100);
+              return `
+                <div class="sys-st-row" data-sys="${sysKey}" data-st="${esc(item.name)}" role="button" tabindex="0">
+                  <span class="sys-st-name">${esc(item.name)}</span>
+                  <div class="sys-st-bar">
+                    <div class="bar-fill" style="width:${sClamped}%;background:${sSt.bar};"></div>
+                  </div>
+                  <div class="sys-st-val tnum">
+                    <span class="sys-st-unit">${item.real}/${item.target}</span>
+                    <span class="sys-st-pct" style="color:${sSt.color};">${formatPct(sPct, 1)}</span>
+                  </div>
+                </div>
+              `;
+            }).join('');
+
+            return `
+              <article class="sys-mini-card" data-open-sys="${sysKey}" role="button" tabindex="0">
+                <div class="sys-mini-top">
+                  <div>
+                    <div class="sys-mini-title">${esc(sys.name)}</div>
+                    <div class="sys-mini-sub tnum">Siklus ${esc(sys.siklus)} • ${m.totReal}/${m.totTarget} unit • Backlog ${m.backlog}</div>
+                  </div>
+                  <div class="sys-mini-pct tnum" style="color:${st.color};">${formatPct(pct, 1)}</div>
+                </div>
+                <div class="bar-track station-bar">
+                  <div class="bar-fill" style="width:${clamped}%;background:${st.bar};"></div>
+                </div>
+                <div class="sys-st-list">
+                  ${stationsHtml}
+                </div>
+              </article>
+            `;
+          }).join('');
+
+          listEl.querySelectorAll('.sys-st-row').forEach((row) => {
+            const openDetail = (e) => {
+              e.stopPropagation();
+              openDetailModal(row.dataset.sys, row.dataset.st);
+            };
+            row.addEventListener('click', openDetail);
+            row.addEventListener('keydown', (e) => {
+              if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                openDetail(e);
+              }
+            });
+          });
+
+          listEl.querySelectorAll('.sys-mini-card').forEach((card) => {
+            const goTab = () => {
+              state.activeSystem = card.dataset.openSys;
+              state.viewMode = '1tab';
+              saveState();
+              renderAll();
+            };
+            card.addEventListener('click', goTab);
+            card.addEventListener('keydown', (e) => {
+              if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                goTab();
+              }
+            });
+          });
+          return;
+        }
+
+        listEl.className = 'station-list';
+        const sys = state.systems[state.activeSystem] || state.systems.lift;
+        const sorted = [...sys.stations].sort((a, b) => safePct(b.real, b.target) - safePct(a.real, a.target));
+
+        listEl.innerHTML = sorted.map((s) => {
+          const pct = safePct(s.real, s.target);
+          const st = getStatus(pct);
+          const clamped = Math.min(Math.max(pct, 0), 100);
+          const diff = s.real - s.target;
+          const tailBadge = diff >= 0
+            ? `<span class="station-backlog-tag">+${diff}</span>`
+            : `<span class="station-backlog-tag">Backlog ${Math.abs(diff)}</span>`;
+          const noteHtml = s.catatan
+            ? `<div class="station-note">${esc(s.catatan)}</div>`
+            : '';
+
+          const liftItem = state.systems.lift.stations.find((x) => x.name === s.name);
+          const hvacStItem = state.systems.hvac_stasiun.stations.find((x) => x.name === s.name);
+          const hvacTnItem = state.systems.hvac_tenant.stations.find((x) => x.name === s.name);
+          const crossHtml = `
+            <div class="cross-sys-row tnum">
+              <span class="cross-chip ${sys.key === 'lift' ? 'current' : ''}">Lift/Esc ${liftItem ? liftItem.real + '/' + liftItem.target : '-'}</span>
+              <span class="cross-chip ${sys.key === 'hvac_stasiun' ? 'current' : ''}">HVAC St ${hvacStItem ? hvacStItem.real + '/' + hvacStItem.target : '-'}</span>
+              <span class="cross-chip ${sys.key === 'hvac_tenant' ? 'current' : ''}">Tenant ${hvacTnItem ? hvacTnItem.real + '/' + hvacTnItem.target : '-'}</span>
+            </div>
+          `;
+
+          return `
+            <article class="station-card" data-station="${esc(s.name)}" role="button" tabindex="0">
+              <div class="station-row">
+                <div class="station-name-wrap">
+                  <span class="station-name">${esc(s.name)}</span>
+                  <span class="status-pill" style="color:${st.color};background:${st.bg};">
+                    <span class="status-dot" style="background:${st.bar};"></span>${st.label}
+                  </span>
+                </div>
+                <div class="station-metrics tnum">
+                  <span class="station-unit">${s.real}/${s.target}</span>
+                  ${tailBadge}
+                  <span class="station-pct">${formatPct(pct, 1)}</span>
+                </div>
+              </div>
+              ${crossHtml}
+              ${noteHtml}
+              <div class="station-bottom">
+                <div class="bar-track station-bar">
+                  <div class="bar-fill" style="width:${clamped}%;background:${st.bar};"></div>
+                </div>
+                <div class="quick-step">
+                  <button type="button" class="qbtn" data-step="-1" data-st="${esc(s.name)}" aria-label="Kurangi 1 unit ${esc(s.name)}">-1</button>
+                  <button type="button" class="qbtn" data-step="1" data-st="${esc(s.name)}" aria-label="Tambah 1 unit ${esc(s.name)}">+1</button>
+                </div>
+              </div>
+            </article>
+          `;
+        }).join('');
+
+        listEl.querySelectorAll('.qbtn').forEach((btn) => {
+          btn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            const delta = Number(btn.dataset.step);
+            const targetSt = sys.stations.find((item) => item.name === btn.dataset.st);
+            if (!targetSt) return;
+            targetSt.real = Math.max(0, (Number(targetSt.real) || 0) + delta);
+            saveState();
+            renderSummary();
+            renderStations();
+          });
+        });
+
+        listEl.querySelectorAll('.station-card').forEach((card) => {
+          const openFn = () => openDetailModal(sys.key, card.dataset.station);
+          card.addEventListener('click', openFn);
+          card.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault();
+              openFn();
+            }
+          });
+        });
+      }
+
+      function renderTenLinks() {
+        const wrap = document.getElementById('tenLinksList');
+        if (!wrap) return;
+        wrap.innerHTML = TEN_GOOGLE_SHEETS.map((item) => `
+          <div class="link-item">
+            <span>${esc(item.label)}</span>
+            <a class="link-anchor" href="${esc(item.url)}" target="_blank" rel="noopener noreferrer">Buka ↗</a>
+          </div>
+        `).join('');
+      }
+
+      function renderAll() {
+        try {
+          renderHeader();
+          renderSummary();
+          renderStations();
+          renderTenLinks();
+        } catch {
+          state = buildInitialState();
+          renderHeader();
+          renderSummary();
+          renderStations();
+          renderTenLinks();
+        }
+      }
+
+      /* Modals */
+      function openModal(id) {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.classList.add('open');
+        el.setAttribute('aria-hidden', 'false');
+      }
+
+      function closeModal(id) {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.classList.remove('open');
+        el.setAttribute('aria-hidden', 'true');
+      }
+
+      function openSpreadsheetModal(focusPaste = false) {
+        const urlInput = document.getElementById('csvUrlInput');
+        const autoToggle = document.getElementById('autoSyncToggle');
+        if (urlInput) urlInput.value = state.spreadsheetUrl || '';
+        if (autoToggle) autoToggle.checked = Boolean(state.autoSync);
+        renderTenLinks();
+        openModal('spreadsheetModal');
+
+        const body = document.querySelector('#spreadsheetModal .sheet-body');
+        if (focusPaste) {
+          const pasteArea = document.getElementById('pasteCsvTextarea');
+          if (pasteArea) {
+            pasteArea.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            setTimeout(() => pasteArea.focus(), 180);
+          }
+        } else if (body) {
+          body.scrollTop = 0;
+        }
+      }
+
+      function openDetailModal(sysKey, stationName) {
+        const sys = state.systems[sysKey];
+        const s = sys && sys.stations.find((item) => item.name === stationName);
+        if (!s) return;
+
+        const pct = safePct(s.real, s.target);
+        const diff = s.real - s.target;
+        const st = getStatus(pct);
+        const findingsUrl = STATION_FINDINGS_URL[s.name] || TEN_GOOGLE_SHEETS[0].url;
+
+        document.getElementById('detailTitle').textContent = `${s.name} — ${st.label}`;
+        document.getElementById('detailSub').textContent = `${sys.name} • Siklus ${sys.siklus}`;
+
+        document.getElementById('detailBody').innerHTML = `
+          <div class="metrics-grid tnum">
+            <div class="metric-cell">
+              <div class="metric-k">Capaian</div>
+              <div class="metric-v" style="color:${st.color};">${formatPct(pct, 1)}</div>
+            </div>
+            <div class="metric-cell">
+              <div class="metric-k">Realisasi</div>
+              <div class="metric-v">${s.real}</div>
+            </div>
+            <div class="metric-cell">
+              <div class="metric-k">Target</div>
+              <div class="metric-v">${s.target}</div>
+            </div>
+            <div class="metric-cell">
+              <div class="metric-k">${diff >= 0 ? 'Lebih' : 'Backlog'}</div>
+              <div class="metric-v" style="color:${diff >= 0 ? '#059669' : '#DC2626'};">${diff >= 0 ? '+' + diff : Math.abs(diff)}</div>
+            </div>
+          </div>
+
+          <div class="form-grid">
+            <div>
+              <label class="field-label" for="detReal">Realisasi (Unit)</label>
+              <div class="stepper">
+                <button type="button" id="detMinus" aria-label="Kurangi">-</button>
+                <input type="number" id="detReal" min="0" value="${s.real}" />
+                <button type="button" id="detPlus" aria-label="Tambah">+</button>
+              </div>
+            </div>
+            <div>
+              <label class="field-label" for="detTarget">Target (Unit)</label>
+              <input class="text-input tnum" type="number" id="detTarget" min="1" value="${s.target}" />
+            </div>
+          </div>
+
+          <div>
+            <label class="field-label" for="detNote">Catatan Lapangan</label>
+            <textarea class="text-area" id="detNote" placeholder="Catatan pemeliharaan, temuan, atau kendala unit...">${esc(s.catatan || '')}</textarea>
+          </div>
+
+          <div class="link-item">
+            <span>Rekap Temuan ${esc(s.name)}</span>
+            <a class="link-anchor" href="${esc(findingsUrl)}" target="_blank" rel="noopener noreferrer">Buka Sheet ↗</a>
+          </div>
+
+          <button type="button" class="btn-primary" id="detSave" style="height:38px;width:100%;">Simpan Perubahan</button>
+        `;
+
+        const realEl = document.getElementById('detReal');
+        document.getElementById('detMinus').addEventListener('click', () => {
+          realEl.value = Math.max(0, (Number(realEl.value) || 0) - 1);
+        });
+        document.getElementById('detPlus').addEventListener('click', () => {
+          realEl.value = Math.max(0, (Number(realEl.value) || 0) + 1);
+        });
+        document.getElementById('detSave').addEventListener('click', () => {
+          s.real = Math.max(0, parseInt(realEl.value, 10) || 0);
+          s.target = Math.max(1, parseInt(document.getElementById('detTarget').value, 10) || 1);
+          s.catatan = document.getElementById('detNote').value.trim();
+          saveState();
+          renderAll();
+          closeModal('detailModal');
+          showToast(`Data ${s.name} (${sys.tab}) disimpan.`, 'ok');
+        });
+
+        openModal('detailModal');
+      }
+
+      function buildWhatsAppText() {
+        const lines = [
+          '*Progres Pemeliharaan Stasiun KCIC*',
+          `Sumber: ${state.sourceName}${state.lastSync ? ' (' + state.lastSync + ')' : ''}`,
+          ''
+        ];
+
+        ['lift', 'hvac_stasiun', 'hvac_tenant'].forEach((key, idx) => {
+          const sys = state.systems[key];
+          const m = computeSystemMetrics(sys);
+          lines.push(`${idx + 1}. *${sys.name}* (${sys.siklus})`);
+          lines.push(`   Unit: ${m.totReal}/${m.totTarget} (${formatPct(m.unitPct, 1)}) | Avg: ${formatPct(m.avgPct, 1)} | Backlog: ${m.backlog}`);
+          sys.stations.forEach((s) => {
+            lines.push(`   - ${s.name}: ${s.real}/${s.target} (${formatPct(safePct(s.real, s.target), 1)})`);
+          });
+          lines.push('');
+        });
+
+        return lines.join('\n').trim();
+      }
+
+      function openWaModal() {
+        const preview = document.getElementById('waPreview');
+        if (preview) preview.textContent = buildWhatsAppText();
+        openModal('waModal');
+      }
+
+      async function copyWhatsAppText() {
+        const text = buildWhatsAppText();
+        try {
+          if (navigator.clipboard && window.isSecureContext) {
+            await navigator.clipboard.writeText(text);
+            showToast('Rekap WA berhasil disalin.', 'ok');
+            return;
+          }
+        } catch {
+          // Gunakan fallback execCommand
+        }
+        try {
+          const ta = document.createElement('textarea');
+          ta.value = text;
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.focus();
+          ta.select();
+          document.execCommand('copy');
+          document.body.removeChild(ta);
+          showToast('Rekap WA berhasil disalin.', 'ok');
+        } catch {
+          showToast('Salin manual dari kotak pratinjau.', 'warn');
+        }
+      }
+
+      async function syncFromUrl(rawUrlInput, saveUrlFirst = false, silent = false) {
+        const candidate = rawUrlInput !== undefined ? rawUrlInput : state.spreadsheetUrl;
+        const norm = normalizeSpreadsheetUrl(candidate);
+        if (!norm.ok) {
+          if (!silent) showToast(norm.message, 'warn');
+          return;
+        }
+
+        if (saveUrlFirst) {
+          state.spreadsheetUrl = norm.url;
+          saveState();
+          const inp = document.getElementById('csvUrlInput');
+          if (inp) inp.value = norm.url;
+          renderHeader();
+          if (norm.converted && !silent) showToast(norm.message, 'ok');
+        }
+
+        const btnTop = document.getElementById('btnSyncTop');
+        if (btnTop) btnTop.classList.add('spinning');
+
+        const controller = new AbortController();
+        const timeoutId = setTimeout(() => controller.abort(), 8000);
+
+        try {
+          const res = await fetch(norm.url, { signal: controller.signal, cache: 'no-store' });
+          clearTimeout(timeoutId);
+          if (!res.ok) {
+            throw new Error(`HTTP ${res.status}`);
+          }
+          const csvText = await res.text();
+          if (/<!doctype html|<html/i.test(csvText.slice(0, 220))) {
+            throw new Error('Respon berupa halaman HTML (cek izin akses publik CSV).');
+          }
+          const result = parseSpreadsheetCsv(csvText);
+          if (result.count === 0) {
+            throw new Error('Baris data CSV tidak dikenali.');
+          }
+          state.spreadsheetUrl = norm.url;
+          applyParsedCsvData(result.data, `Live CSV (${result.mode})`);
+          if (!silent) {
+            closeModal('spreadsheetModal');
+            showToast(`Sinkron berhasil (${result.count} entri, ${result.mode}).`, 'ok');
+          }
+        } catch (err) {
+          clearTimeout(timeoutId);
+          if (silent) return;
+          const isLocalProto = ['file:', 'content:', 'blob:'].includes(String(window.location.protocol || '').toLowerCase());
+          if (err && err.name === 'AbortError') {
+            showToast('Waktu tunggu habis saat mengambil CSV.', 'warn');
+          } else if (isLocalProto) {
+            showToast('Gagal ambil URL dari file lokal. Gunakan Pilih File CSV atau Tempel CSV.', 'warn');
+          } else {
+            const detail = err && err.message ? err.message : 'Koneksi/CORS diblokir.';
+            showToast(`Sinkron gagal: ${detail}`, 'warn');
+          }
+        } finally {
+          if (btnTop) btnTop.classList.remove('spinning');
+        }
+      }
+
+      function configureAutoSyncTimer() {
+        if (autoSyncInterval) {
+          clearInterval(autoSyncInterval);
+          autoSyncInterval = null;
+        }
+        if (state.autoSync) {
+          autoSyncInterval = setInterval(() => {
+            if (state.spreadsheetUrl) {
+              syncFromUrl(state.spreadsheetUrl, false, true);
+            }
+          }, AUTO_SYNC_MS);
+        }
+      }
+
+      function bindEvents() {
+        document.getElementById('btnToggleViewMode').addEventListener('click', () => {
+          state.viewMode = state.viewMode === '3cards' ? '1tab' : '3cards';
+          saveState();
+          renderAll();
+        });
+
+        document.querySelectorAll('.seg-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            state.activeSystem = btn.dataset.sys;
+            state.viewMode = '1tab';
+            saveState();
+            renderAll();
+          });
+        });
+
+        document.getElementById('btnOpenSpreadsheet').addEventListener('click', () => openSpreadsheetModal(false));
+        document.getElementById('btnSheetAction').addEventListener('click', () => openSpreadsheetModal(false));
+        document.getElementById('btnPasteAction').addEventListener('click', () => openSpreadsheetModal(true));
+        document.getElementById('btnOpenPasteFromModal').addEventListener('click', () => {
+          const area = document.getElementById('pasteCsvTextarea');
+          if (area) {
+            area.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            setTimeout(() => area.focus(), 150);
+          }
+        });
+
+        document.getElementById('btnSyncTop').addEventListener('click', () => {
+          if (!state.spreadsheetUrl) {
+            openSpreadsheetModal(false);
+            showToast('Tempel URL CSV / Google Sheets lalu tekan Simpan & Sync.', 'warn');
+            return;
+          }
+          syncFromUrl(state.spreadsheetUrl, false, false);
+        });
+
+        document.getElementById('btnSaveAndSync').addEventListener('click', () => {
+          const val = document.getElementById('csvUrlInput').value;
+          syncFromUrl(val, true, false);
+        });
+
+        document.getElementById('btnSyncNow').addEventListener('click', () => {
+          const val = document.getElementById('csvUrlInput').value;
+          syncFromUrl(val, true, false);
+        });
+
+        document.getElementById('autoSyncToggle').addEventListener('change', (e) => {
+          state.autoSync = Boolean(e.target.checked);
+          saveState();
+          configureAutoSyncTimer();
+          showToast(state.autoSync ? 'Auto-Sync tiap 5 menit aktif.' : 'Auto-Sync dimatikan.', 'info');
+        });
+
+        document.getElementById('csvFileInput').addEventListener('change', (e) => {
+          const input = e.target;
+          const file = input.files && input.files[0];
+          if (!file) return;
+
+          const reader = new FileReader();
+          reader.onload = () => {
+            try {
+              const parsed = parseSpreadsheetCsv(String(reader.result || ''));
+              if (parsed.count === 0) {
+                showToast('Format CSV tidak dikenali. Data aktif tetap dipertahankan.', 'warn');
+                return;
+              }
+              applyParsedCsvData(parsed.data, `${file.name} (${parsed.mode})`);
+              closeModal('spreadsheetModal');
+              showToast(`File "${file.name}" diterapkan (${parsed.count} entri).`, 'ok');
+            } catch {
+              showToast('Gagal membaca file CSV.', 'warn');
+            } finally {
+              input.value = '';
+            }
+          };
+          reader.onerror = () => {
+            input.value = '';
+            showToast('Tidak dapat membuka file CSV.', 'warn');
+          };
+          reader.readAsText(file, 'utf-8');
+        });
+
+        document.getElementById('btnApplyPastedCsv').addEventListener('click', () => {
+          const rawText = document.getElementById('pasteCsvTextarea').value;
+          if (!rawText.trim()) {
+            showToast('Tempelkan isi CSV terlebih dahulu.', 'warn');
+            return;
+          }
+          const parsed = parseSpreadsheetCsv(rawText);
+          if (parsed.count === 0) {
+            showToast('Teks CSV tidak dikenali. Periksa kolom Sistem, Stasiun, Realisasi, Target.', 'warn');
+            return;
+          }
+          applyParsedCsvData(parsed.data, `Tempel CSV (${parsed.mode})`);
+          closeModal('spreadsheetModal');
+          showToast(`CSV diterapkan (${parsed.count} entri, ${parsed.mode}).`, 'ok');
+        });
+
+        document.getElementById('btnFillSampleCsv').addEventListener('click', () => {
+          document.getElementById('pasteCsvTextarea').value = EMBEDDED_OPSAR_CSV;
+          showToast('Data awal Update Opsar diisikan.', 'info');
+        });
+
+        document.getElementById('btnResetDefaultCsv').addEventListener('click', () => {
+          const parsed = parseSpreadsheetCsv(EMBEDDED_OPSAR_CSV);
+          applyParsedCsvData(parsed.data, 'Update Opsar');
+          document.getElementById('pasteCsvTextarea').value = EMBEDDED_OPSAR_CSV;
+          closeModal('spreadsheetModal');
+          showToast('CSV bawaan dipulihkan.', 'ok');
+        });
+
+        document.getElementById('btnWaAction').addEventListener('click', openWaModal);
+        document.getElementById('btnCopyWa').addEventListener('click', copyWhatsAppText);
+
+        document.querySelectorAll('[data-close]').forEach((btn) => {
+          btn.addEventListener('click', () => closeModal(btn.dataset.close));
+        });
+
+        document.querySelectorAll('.modal-backdrop').forEach((bd) => {
+          bd.addEventListener('click', (e) => {
+            if (e.target === bd) closeModal(bd.id);
+          });
+        });
+
+        document.addEventListener('keydown', (e) => {
+          if (e.key === 'Escape') {
+            document.querySelectorAll('.modal-backdrop.open').forEach((bd) => closeModal(bd.id));
+          }
+        });
+      }
+
+      function initApp() {
+        state = loadState();
+        checkLocalProtocol();
+        bindEvents();
+        configureAutoSyncTimer();
+        renderAll();
+      }
+
+      initApp();
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', renderAll);
+      }
+    })();
+  </script>
+</body>
+</html>
